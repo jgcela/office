@@ -26,3 +26,6 @@ Alternatively configure AI_BASE_URL (e.g. an OpenAI-compatible HTTPS /v1 base), 
 
 ## Limitations
 No background job queue, no real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default, Neon synchronization is manual. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Opening a newer remote revision replaces local data. Review is advisory and requires you to approve.
+
+## Orbit Studio 3D (v2)
+The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved. 

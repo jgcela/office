@@ -1,12 +1,35 @@
 export const uid=()=>globalThis.crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export const statuses={todo:'Pendiente',working:'En curso',review:'En revisión',done:'Completada',blocked:'Bloqueada'};
-export const colors=['#6876dc','#d99179','#4a9c88','#b99855','#9877b7','#5687b0'];
+export const colors=['#6876dc','#d99179','#4a9c88','#b99855','#9877b7','#5687b0','#bf7aa9','#7c9d57'];
 export function agent(name,role,color=colors[0],prompt=''){return {id:uid(),name,role,color,prompt,paused:false,memory:[],messages:[]}}
+export const profiles=[
+ {name:'Alex',role:'Frontend Engineer',color:colors[0],prompt:'Implementa interfaces accesibles y responsivas en React y Next.js. Entrega código, pruebas y pasos de integración; no afirmes haber ejecutado cambios sin evidencia.'},
+ {name:'Sofía',role:'UX/UI Designer',color:colors[1],prompt:'Diseña flujos, arquitectura de información, wireframes, sistemas de diseño y estados de interacción. Prioriza accesibilidad y claridad.'},
+ {name:'Lucas',role:'Product Manager',color:colors[2],prompt:'Convierte ideas en requisitos, historias de usuario priorizadas, criterios de aceptación y decisiones de alcance. Identifica supuestos y dependencias.'},
+ {name:'Clara',role:'QA Engineer · Calidad',color:colors[3],prompt:'Revisa requisitos, diseño y código. Identifica defectos, edge cases, riesgos y pruebas reproducibles. Distingue hallazgos verificados de recomendaciones.'},
+ {name:'Elena',role:'Backend Engineer',color:colors[4],prompt:'Diseña APIs, modelos PostgreSQL, migraciones, autenticación y permisos. Propón implementaciones seguras, escalables y verificables.'},
+ {name:'Daniel',role:'DevOps Engineer',color:colors[5],prompt:'Diseña despliegues CI/CD, infraestructura, observabilidad, rollback y control de costes. Nunca habilites servicios de pago ni despliegues sin autorización.'},
+ {name:'Nora',role:'Software Architect',color:'#bf7aa9',prompt:'Define arquitectura, componentes, contratos, integraciones y decisiones técnicas con alternativas. Prioriza mantenibilidad y seguridad.'},
+ {name:'Mateo',role:'Security Engineer',color:'#7c9d57',prompt:'Revisa autenticación, permisos, secretos, validación y amenazas. Presenta mitigaciones y pruebas seguras sin exponer datos privados.'}
+];
+const oldRoles=['Desarrollo','Marketing','Ventas','Calidad','Operaciones','Finanzas'];
+const oldPrompts=['Diseña soluciones técnicas y código verificable.','Redacta contenidos y estrategias de comunicación.','Investiga oportunidades y prepara propuestas.','Revisa resultados y detecta errores.','Organiza procesos y entrega planes accionables.','Analiza presupuestos y documenta supuestos.'];
+const newAgent=p=>agent(p.name,p.role,p.color,p.prompt);
 export function seed(){
- const agents=[agent('Alex','Desarrollo',colors[0],'Diseña soluciones técnicas y código verificable.'),agent('Sofía','Marketing',colors[1],'Redacta contenidos y estrategias de comunicación.'),agent('Lucas','Ventas',colors[2],'Investiga oportunidades y prepara propuestas.'),agent('Clara','Calidad',colors[3],'Revisa resultados y detecta errores.'),agent('Elena','Operaciones',colors[4],'Organiza procesos y entrega planes accionables.'),agent('Daniel','Finanzas',colors[5],'Analiza presupuestos y documenta supuestos.')];
- const tasks=[{id:uid(),title:'Preparar propuesta para colegios piloto',description:'Diseñar un esquema de propuesta comercial para Famitenly.',agentId:agents[2].id,status:'todo',priority:'Alta',created:now(),result:'',review:''},{id:uid(),title:'Plan de contenidos de enero',description:'Proponer ideas para el calendario mensual.',agentId:agents[1].id,status:'todo',priority:'Media',created:now(),result:'',review:''}];
- return {version:1,companies:[{id:uid(),name:'Famitenly',agents,tasks,activity:[]},{id:uid(),name:'Personal',agents:[agent('Elena','Asistente personal',colors[4])],tasks:[],activity:[]}]};
+ const agents=profiles.map(newAgent);
+ const tasks=[{id:uid(),title:'Diseñar el dashboard de una aplicación',description:'Define los flujos, jerarquía visual y estados de carga, vacío y error.',agentId:agents[1].id,status:'todo',priority:'Alta',created:now(),result:'',review:''},{id:uid(),title:'Definir arquitectura de una API',description:'Propón el contrato REST, el esquema PostgreSQL y los permisos.',agentId:agents[4].id,status:'todo',priority:'Media',created:now(),result:'',review:''}];
+ return {version:2,companies:[{id:uid(),name:'Famitenly',agents,tasks,activity:[]},{id:uid(),name:'Personal',agents:[agent('Elena','Asistente personal',colors[4])],tasks:[],activity:[]}]};
+}
+export function migrate(data){
+ if(data.version>=2)return data;
+ return {...data,version:2,companies:data.companies.map(c=>{
+ if(c.name!=='Famitenly')return c;
+ let matched=0;
+ const agents=c.agents.map(a=>{const i=profiles.slice(0,6).findIndex((p,i)=>p.name===a.name&&oldRoles[i]===a.role&&oldPrompts[i]===a.prompt);if(i===-1)return a;matched++;return {...a,role:profiles[i].role,prompt:profiles[i].prompt}});
+ if(matched===6)for(const p of profiles.slice(6))if(!agents.some(a=>a.name===p.name))agents.push(newAgent(p));
+ return {...c,agents};
+ })};
 }
 export function agentStatus(a,tasks){if(a.paused)return 'Pausado';if(tasks.some(t=>t.agentId===a.id&&t.status==='working'))return 'Trabajando';if(tasks.some(t=>t.agentId===a.id&&t.status==='review'))return 'En revisión';return 'Disponible'}
 export function mockResult(a,task,mode){if(mode==='review')return 'SIMULACIÓN · No se ha consultado un modelo. Comprueba que el resultado cumple el objetivo, verifica los datos y documenta las incertidumbres antes de aprobarlo.';return 'SIMULACIÓN · '+a.name+' / '+a.role+'\n\nObjetivo: '+task+'\n\n1. Aclarar alcance y criterios de éxito.\n2. Identificar la información necesaria y elaborar un borrador.\n3. Verificar los datos y someter el resultado a revisión.\n\nEste es un ejemplo de flujo, no trabajo generado por IA.'}
