@@ -32,8 +32,6 @@ The office now uses Three.js procedural 3D geometry with physically lit desks, a
 
 ## St Mary School office (data v4)
 A third workspace with eight school-communications agents and seven starter tasks, defined in `lib/stmary.mjs`. Existing browser or Neon data is migrated by appending this company; other companies are unchanged. This repository is public: keep staff names, family or student data and internal matters out of that file.
-The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved. 
-
 
 ## Orbit Operations (v3): autonomous product lifecycle
 The Operaciones page provides product registration, opt-in public support (/support/slug), ticket queues, budgets, QA, approval and PR tracking. Demo is local and never makes paid calls. The 14 configurable software profiles cover coordination, support, maintenance, analysis, documentation and cost control alongside design, development, QA and security.
