@@ -3,7 +3,7 @@ import {createHash,randomBytes,timingSafeEqual} from 'node:crypto';
 export const hash=s=>createHash('sha256').update(s).digest('hex');
 export const secret=()=>randomBytes(32).toString('hex');
 export function bearer(req,env){const key=process.env[env];if(!key)return false;const a=Buffer.from(req.headers.get('authorization')||''),b=Buffer.from('Bearer '+key);return a.length===b.length&&timingSafeEqual(a,b)}
-export function db(){if(!process.env.DATABASE_URL)throw Error('Neon no está configurado.');return neon(process.env.DATABASE_URL)}
+export function db(){if(!process.env.DATABASE_URL)throw Error('Neon is not configured.');return neon(process.env.DATABASE_URL)}
 export async function setup(sql){
  await sql`CREATE TABLE IF NOT EXISTS orbit_products (slug text PRIMARY KEY, company text NOT NULL, name text NOT NULL, repo text NOT NULL DEFAULT '', knowledge text NOT NULL DEFAULT '', public_intake boolean NOT NULL DEFAULT false, auto_support boolean NOT NULL DEFAULT false, created_at timestamptz DEFAULT now())`;
  await sql`ALTER TABLE orbit_products ADD COLUMN IF NOT EXISTS auto_dev boolean NOT NULL DEFAULT false`;

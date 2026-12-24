@@ -3,8 +3,9 @@ import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {ChevronLeft,ChevronRight,Focus,LampDesk,Maximize,Minus,Pause,Plus,RefreshCw,RotateCcw,X} from 'lucide-react';
-import {agentStatus} from '../lib/model.mjs';
+import {agentStates,agentStatus} from '../lib/model.mjs';
 import {icon} from './ui';
+import {useLang} from './lang';
 
 const locations=[[-7.5,-3.6],[-2.5,-3.6],[2.5,-3.6],[7.5,-3.6],[-7.5,2.5],[-2.5,2.5],[2.5,2.5],[7.5,2.5]];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -13,7 +14,7 @@ function buildWorld(container,agents,labels,latest,api){
  const camera=new THREE.PerspectiveCamera(40,1,.1,160);
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
- renderer.domElement.setAttribute('aria-label','Oficina tridimensional: arrastra para girar, usa la rueda para acercarte');renderer.domElement.style.touchAction='none';container.prepend(renderer.domElement);
+ renderer.domElement.style.touchAction='none';container.prepend(renderer.domElement);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.47;controls.minPolarAngle=.38;controls.minDistance=10;controls.maxDistance=70;controls.enablePan=true;controls.autoRotateSpeed=.8;
  const materials=new Map(), geometries=[], own=[];
  function mat(color,emissive=false){const key=color+emissive;if(!materials.has(key))materials.set(key,new THREE.MeshStandardMaterial({color,roughness:.73,metalness:.04,...(emissive?{emissive:color,emissiveIntensity:.8}:{})}));return materials.get(key)}
@@ -119,7 +120,7 @@ function buildWorld(container,agents,labels,latest,api){
  api.current={reset,zoom:f=>{camera.position.sub(controls.target).multiplyScalar(f).add(controls.target);controls.update()},rotate:b=>{controls.autoRotate=b},focus:id=>{const w=workers.get(id);if(!w)return;controls.target.set(w.group.position.x,1.2,w.group.position.z);camera.position.copy(controls.target).add(new THREE.Vector3(5.6,6.3,8));controls.update()}};
  const vector=new THREE.Vector3();let frame;const start=performance.now(),calm=matchMedia('(prefers-reduced-motion:reduce)');
  function render(){const time=(performance.now()-start)/1000,still=calm.matches;controls.update();const state=latest.current;
-  workers.forEach((w,id)=>{const a=state.company.agents.find(x=>x.id===id);if(!a)return;const active=state.activeAgent===id||agentStatus(a,state.company.tasks)==='Trabajando';
+  workers.forEach((w,id)=>{const a=state.company.agents.find(x=>x.id===id);if(!a)return;const active=state.activeAgent===id||agentStatus(a,state.company.tasks)==='working';
    w.arms.forEach((arm,j)=>arm.rotation.x=active&&!still?Math.sin(time*9+j*2)*.09:0);w.ring.visible=state.chosen===id;
    w.bulb.emissiveIntensity=active?2.4:0;w.pool.opacity=active?.7:0;w.lampOff.emissiveIntensity=active?.75:0;w.lampOff.color.set(active?'#e8940c':'#3a3a39');
    w.monitors.forEach(m=>{m.material=mat(active?'#f3f6f8':a.paused?'#34363a':'#565a5e')});
@@ -129,17 +130,19 @@ function buildWorld(container,agents,labels,latest,api){
  return ()=>{cancelAnimationFrame(frame);observer.disconnect();controls.dispose();renderer.domElement.removeEventListener('pointerdown',pointerdown);renderer.domElement.removeEventListener('pointerup',pointerup);renderer.domElement.removeEventListener('pointermove',pointermove);geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());own.forEach(m=>m.dispose());renderer.dispose();renderer.domElement.remove();api.current=null;}
 }
 export default function Office3D({company,chosen,choose,activeAgent}){
+ const {lang,tr}=useLang();
  const container=useRef(null),labels=useRef({}),api=useRef(null),latest=useRef({company,chosen,choose,activeAgent});
  const [page,setPage]=useState(0),[rotate,setRotate]=useState(false),[failed,setFailed]=useState(false),[expanded,setExpanded]=useState(false);
  const max=Math.max(0,Math.ceil(company.agents.length/8)-1),current=clamp(page,0,max),agents=company.agents.slice(current*8,current*8+8);
  const signature=agents.map(a=>a.id+'|'+a.name+'|'+a.color).join(';');
  latest.current={company,chosen,choose,activeAgent};
  useEffect(()=>{if(!container.current)return;try{setFailed(false);setRotate(false);return buildWorld(container.current,agents,labels,latest,api)}catch(e){console.warn('3D preview unavailable',e);setFailed(true);}},[signature]);
+ useEffect(()=>{container.current?.querySelector('canvas')?.setAttribute('aria-label',tr('3D office: drag to rotate, use the wheel to zoom'))},[signature,lang]);
  useEffect(()=>{const fn=e=>{if(e.key==='Escape')setExpanded(false)};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[]);
  const tool=(label,Icon,onClick,extra={})=><button className={'icon-button '+(extra.pressed?'pressed':'')} title={label} aria-label={label} aria-pressed={extra.pressed} disabled={extra.disabled} onClick={onClick}><Icon {...icon}/></button>;
- return <section className={'studio '+(expanded?'studio-expanded':'')} aria-label="Planta de la oficina">
- <div className="studio-top"><h2>{company.space||'Estudio de desarrollo'}</h2><div className="studio-actions">{tool('Acercar',Plus,()=>api.current?.zoom(.82))}{tool('Alejar',Minus,()=>api.current?.zoom(1.22))}{tool('Restablecer cámara',RotateCcw,()=>api.current?.reset())}{tool('Giro automático',RefreshCw,()=>{api.current?.rotate(!rotate);setRotate(!rotate)},{pressed:rotate})}{tool(expanded?'Cerrar pantalla completa':'Pantalla completa',expanded?X:Maximize,()=>setExpanded(!expanded))}</div></div>
- <div ref={container} className="studio-canvas">{failed?<div className="studio-fallback"><p>Tu dispositivo no dispone de WebGL. Elige un empleado de la lista.</p><div>{agents.map(a=><button key={a.id} onClick={()=>choose(a.id)}>{a.name}<small>{a.role}</small></button>)}</div></div>:agents.map(a=>{const state=activeAgent===a.id?'Trabajando':agentStatus(a,company.tasks),Icon=state==='Pausado'?Pause:LampDesk;return <button key={a.id} className={'studio-label '+(chosen===a.id?'label-selected ':'')+(state==='Trabajando'?'on':'')} ref={el=>{labels.current[a.id]=el}} aria-label={a.name+' · '+a.role+' · '+state} onClick={()=>choose(a.id)}><Icon {...icon}/>{a.name}</button>})}</div>
- <div className="studio-bottom"><span className="studio-hint">Arrastra para girar, usa la rueda para acercarte</span><div className="studio-actions"><button className="text-button" disabled={!chosen||failed} onClick={()=>api.current?.focus(chosen)}><Focus {...icon}/>Ver su mesa</button>{max>0&&<>{tool('Mesas anteriores',ChevronLeft,()=>setPage(current-1),{disabled:current===0})}<span>{current+1} de {max+1}</span>{tool('Mesas siguientes',ChevronRight,()=>setPage(current+1),{disabled:current===max})}</>}</div></div>
+ return <section className={'studio '+(expanded?'studio-expanded':'')} aria-label={tr('Office floor')}>
+ <div className="studio-top"><h2>{company.space||tr('Development studio')}</h2><div className="studio-actions">{tool(tr('Zoom in'),Plus,()=>api.current?.zoom(.82))}{tool(tr('Zoom out'),Minus,()=>api.current?.zoom(1.22))}{tool(tr('Reset camera'),RotateCcw,()=>api.current?.reset())}{tool(tr('Auto-rotate'),RefreshCw,()=>{api.current?.rotate(!rotate);setRotate(!rotate)},{pressed:rotate})}{tool(tr(expanded?'Exit full screen':'Full screen'),expanded?X:Maximize,()=>setExpanded(!expanded))}</div></div>
+ <div ref={container} className="studio-canvas">{failed?<div className="studio-fallback"><p>{tr('Your device does not support WebGL. Choose an employee from the list.')}</p><div>{agents.map(a=><button key={a.id} onClick={()=>choose(a.id)}>{a.name}<small>{a.role}</small></button>)}</div></div>:agents.map(a=>{const state=activeAgent===a.id?'working':agentStatus(a,company.tasks),Icon=state==='paused'?Pause:LampDesk;return <button key={a.id} className={'studio-label '+(chosen===a.id?'label-selected ':'')+(state==='working'?'on':'')} ref={el=>{labels.current[a.id]=el}} aria-label={a.name+' · '+a.role+' · '+tr(agentStates[state])} onClick={()=>choose(a.id)}><Icon {...icon}/>{a.name}</button>})}</div>
+ <div className="studio-bottom"><span className="studio-hint">{tr('Drag to rotate, use the wheel to zoom')}</span><div className="studio-actions"><button className="text-button" disabled={!chosen||failed} onClick={()=>api.current?.focus(chosen)}><Focus {...icon}/>{tr('See their desk')}</button>{max>0&&<>{tool(tr('Previous desks'),ChevronLeft,()=>setPage(current-1),{disabled:current===0})}<span>{tr('{page} of {total}',{page:current+1,total:max+1})}</span>{tool(tr('Next desks'),ChevronRight,()=>setPage(current+1),{disabled:current===max})}</>}</div></div>
  </section>
 }
