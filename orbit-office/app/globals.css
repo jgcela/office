@@ -175,6 +175,7 @@ pre{max-height:320px;margin-top:8px;padding:12px;overflow:auto;border-radius:8px
 .team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 .team-card{display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .team-head{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.settings-card label+p{margin-top:8px}
 .team-head p{color:var(--text)}
 .team-card>.job{margin:16px 0;color:var(--text)}
 .team-card>.meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--muted)}

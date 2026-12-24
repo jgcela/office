@@ -29,6 +29,19 @@ Create a POST webhook protected by header auth; use Authorization: Bearer YOUR_T
 ```
 Route mode (task/chat/review) to a model or your existing workflow; return JSON `{"output":"Result text"}` within 50 seconds. Test with non-sensitive inputs first; only grant narrow tools and enforce approvals in n8n before external changes. Avoid long workflows in the synchronous request. For autonomous operations, use the separate queue described below. If n8n URL is configured it takes precedence.
 
+## AI provider (Gemini free tier)
+1. Create a key at https://aistudio.google.com/apikey. The free tier needs no card.
+2. In Vercel, open the project, then Settings > Environment Variables. Add `GEMINI_API_KEY` for Production, marked Sensitive. Never paste the key in a chat, an issue or a commit.
+3. Redeploy: a new variable only reaches new deployments.
+4. In the office, open Settings and change the mode from Free demo to Live AI. The mode returns to demo when the page is reloaded.
+
+`GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`. `gemini-3.8-flash` is more capable but took 12 to 41 seconds per reply in our tests, against about 3. Locally, put the same variables in `orbit-office/.env.local`, which Git ignores. Free limits are shown in AI Studio, and the daily quota resets at midnight Pacific time.
+
+On the free tier [Google uses the content to improve its products](https://aistudio.google.com/docs/pricing). Send invented data only. Each request includes the agent's instructions, memory and last 12 messages.
+
+The key is read only in `app/api/run/route.js` and is never sent to the browser. If several providers are configured, n8n comes first, then AI_BASE_URL, then Gemini. The Operations queue does not use Gemini.
+
+## Other AI providers
 Alternatively configure AI_BASE_URL (e.g. an OpenAI-compatible HTTPS /v1 base), AI_API_KEY and AI_MODEL. Set spending limits at your provider before enabling live mode. Do not activate paid inference without approval.
 
 ## Limitations
