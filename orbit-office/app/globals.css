@@ -233,8 +233,8 @@ pre{max-height:320px;margin-top:8px;padding:12px;overflow:auto;border-radius:8px
  .brand{padding:0}
  .group-label,.sidebar-bottom,.new-company span{display:none}
  .new-company{justify-content:center;width:40px;height:40px;margin:0;padding:0}
- .sidebar nav{grid-column:1/-1;display:flex;margin:0 -16px;padding:4px 16px;overflow-x:auto;scrollbar-width:none}
- .nav{width:auto;height:40px;padding:0 12px;white-space:nowrap}
+ .sidebar nav{grid-column:1/-1;grid-template-columns:repeat(3,auto)}
+ .nav{height:40px;padding:0 4px;gap:4px;font-size:13px}
  main{padding:16px 16px 32px}
  .app header{display:grid;justify-content:stretch;margin-bottom:16px}
  .header-actions>*{flex:1;height:44px}

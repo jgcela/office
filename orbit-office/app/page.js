@@ -99,7 +99,7 @@ export default function App(){
   </div></>}
 
  {tab==='tasks'&&<><div className="section-heading"><h2>Tablero de trabajo</h2><select aria-label="Filtrar por empleado" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">Todos los empleados</option>{company.agents.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
-  <div className="board" style={{gridTemplateColumns:board.map(b=>b.items.length?`minmax(312px,${Math.min(b.items.length,3)}fr)`:'minmax(104px,128px)').join(' ')}}>{board.map(({s,items})=><section key={s} className={items.length?'':'empty'}><div className="column-head"><span>{statuses[s]}</span><span>{items.length}</span></div>{items.length>0&&<div className="stack">{items.map(cardTask)}</div>}</section>)}</div></>}
+  <div className="board" style={{gridTemplateColumns:board.map(b=>b.items.length?`minmax(312px,${Math.min(b.items.length,3)}fr)`:'104px').join(' ')}}>{board.map(({s,items})=><section key={s} className={items.length?'':'empty'}><div className="column-head"><span>{statuses[s]}</span><span>{items.length}</span></div>{items.length>0&&<div className="stack">{items.map(cardTask)}</div>}</section>)}</div></>}
 
  {tab==='team'&&<div className="team-grid">{company.agents.map(x=><article className="team-card" key={x.id}>
   <div className="team-head"><Avatar a={x} size={40}/><div><h2>{x.name}</h2><p>{x.role}</p></div></div>
