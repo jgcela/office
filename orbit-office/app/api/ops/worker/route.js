@@ -2,7 +2,7 @@ import {json} from '../../../../lib/server';
 import {db,setup,bearer,secret,hash} from '../../../../lib/ops-db';
 export const runtime='nodejs';
 export async function POST(req){
- if(!bearer(req,'OFFICE_CODE_WORKER_TOKEN'))return json({error:'Worker de código no autorizado.'},401);
+ if(!bearer(req,'OFFICE_CODE_WORKER_TOKEN'))return json({error:'Unauthorized code worker.'},401);
  if(process.env.OFFICE_CODE_WORKER_ENABLED!=='true')return json({state:'disabled'});
  try{const sql=db();await setup(sql);const b=await req.json();
  if(b.action==='claim'){
@@ -13,15 +13,15 @@ export async function POST(req){
  return json({state:'claimed',job:{id:job.id,lease,repo:p.repo,product:p.name,kind:job.kind,message:job.message,plan:job.draft?.plan,review:job.review?.notes,branch:'orbit/'+job.id}})
  }
  if(b.action==='complete'||b.action==='fail'){
- if(typeof b.id!=='string'||typeof b.lease!=='string')return json({error:'Lease inválido.'},400);
- const [job]=await sql`SELECT t.*,p.repo FROM orbit_tickets t JOIN orbit_products p ON p.slug=t.product WHERE t.id=${b.id} AND t.lease=${hash(b.lease)} AND t.state='coding' AND t.lease_until>now()`;if(!job)return json({error:'Lease expirado o inválido.'},409);
+ if(typeof b.id!=='string'||typeof b.lease!=='string')return json({error:'Invalid lease.'},400);
+ const [job]=await sql`SELECT t.*,p.repo FROM orbit_tickets t JOIN orbit_products p ON p.slug=t.product WHERE t.id=${b.id} AND t.lease=${hash(b.lease)} AND t.state='coding' AND t.lease_until>now()`;if(!job)return json({error:'Lease expired or invalid.'},409);
  const url=typeof b.prUrl==='string'?b.prUrl:'';
  if(b.action==='complete'){
- const u=new URL(url);if(u.origin!=='https://github.com'||!u.pathname.startsWith('/'+job.repo+'/pull/')||!/^\d+$/.test(u.pathname.slice(('/'+job.repo+'/pull/').length))||u.search||u.hash)return json({error:'PR fuera del repositorio autorizado.'},400);
+ const u=new URL(url);if(u.origin!=='https://github.com'||!u.pathname.startsWith('/'+job.repo+'/pull/')||!/^\d+$/.test(u.pathname.slice(('/'+job.repo+'/pull/').length))||u.search||u.hash)return json({error:'PR outside the authorized repository.'},400);
  }
  const rows=await sql`UPDATE orbit_tickets SET state=${b.action==='complete'?'pr':'failed'},pr_url=${b.action==='complete'?url:null},lease=NULL,lease_until=NULL,updated_at=now() WHERE id=${b.id} AND lease=${hash(b.lease)} AND state='coding' AND lease_until>now() RETURNING id`;
- return rows.length?json({ok:true}):json({error:'Lease expirado.'},409)
+ return rows.length?json({ok:true}):json({error:'Lease expired.'},409)
  }
- return json({error:'Acción inválida.'},400)
- }catch{return json({error:'No se pudo ejecutar el worker.'},503)}
+ return json({error:'Invalid action.'},400)
+ }catch{return json({error:'The worker could not run.'},503)}
 }

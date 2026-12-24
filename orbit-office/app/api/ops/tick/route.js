@@ -5,11 +5,11 @@ export const runtime='nodejs';
 export const maxDuration=60;
 async function infer(system,payload){
  const response=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':process.env.ANTHROPIC_API_KEY,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:process.env.ANTHROPIC_MODEL,max_tokens:1800,system,messages:[{role:'user',content:JSON.stringify(payload)}]}),signal:AbortSignal.timeout(45000)});
- if(!response.ok)throw Error('Proveedor no disponible');
+ if(!response.ok)throw Error('Provider unavailable');
  const result=await response.json();return result.content?.filter(x=>x.type==='text').map(x=>x.text).join('')||'';
 }
 export async function POST(req){
- if(!bearer(req,'OFFICE_WORKER_TOKEN'))return json({error:'Worker no autorizado.'},401);
+ if(!bearer(req,'OFFICE_WORKER_TOKEN'))return json({error:'Unauthorized worker.'},401);
  if(!readiness().activation||!readiness().provider)return json({state:'disabled'});
  let sql,job,lease;
  try{

@@ -8,17 +8,24 @@ Node 22+ is recommended. Run `npm ci`, `npm test`, `npm run dev` and open http:/
 - Company-scoped agents, tasks, conversations, notes and activity.
 - Configurable employee role, instructions, color and pause state.
 - Isometric desks, live task-dependent status, task board, review by a second agent and explicit human approval.
-- Browser persistence; simulated responses always marked SIMULACIÓN.
+- Browser persistence; simulated responses always marked SIMULATION / SIMULACIÓN.
 - Optional owner-only Neon storage with automatic save/load and optimistic version checks (`lib/sync.mjs`). If two devices hold different changes, the owner chooses; nothing is replaced silently. No account/user management yet.
 - Owner-token protected server API that runs a task, chat or review against a configured n8n webhook or OpenAI-compatible endpoint. Only explicit interactive requests; no autonomous jobs, external tool access, budgets or retries configured by default.
 
+## Languages
+The interface is in English by default and in Spanish on request. The EN/ES switch is in the sidebar, on the sign-in page and on public support pages; the choice is kept in the `orbit-lang` cookie, so the server already sends the page in that language. The browser language is not used.
+
+Write interface text in English inside `tr('…')` (from `useLang()`) and add its Spanish translation to `lib/es.mjs`. API routes return errors in English and the interface translates them. `npm test` fails if a translation is missing, unused or loses a placeholder.
+
+What people write (agent names, roles, instructions, tasks, notes) and the owner's initial office are data and are not translated. `/demo` has one fictional office per language. In live mode agents are asked to reply in the interface language unless their own instructions set another; n8n receives it as `lang` (`en` or `es`).
+
 ## Vercel / Neon
-Import the repository and select the application directory (if nested). Use Next.js framework. Configure the server-only environment variables in .env.example. Never expose the database connection string or provider API key via NEXT_PUBLIC variables. Set a long random OFFICE_ADMIN_TOKEN. With DATABASE_URL configured, visit Settings, enter the token and press Conectar; the table is created and saving is automatic from then on. Use a dedicated database/project. This is a single-owner MVP, not a multi-user SaaS; company separation is app-level, not an independent tenant security boundary. Do not use real sensitive data or share the administrator token with users. Configure Vercel access protection before private use. Browser storage is not encrypted.
+Import the repository and select the application directory (if nested). Use Next.js framework. Configure the server-only environment variables in .env.example. Never expose the database connection string or provider API key via NEXT_PUBLIC variables. Set a long random OFFICE_ADMIN_TOKEN. With DATABASE_URL configured, visit Settings, enter the token and press Connect; the table is created and saving is automatic from then on. Use a dedicated database/project. This is a single-owner MVP, not a multi-user SaaS; company separation is app-level, not an independent tenant security boundary. Do not use real sensitive data or share the administrator token with users. Configure Vercel access protection before private use. Browser storage is not encrypted.
 
 ## n8n
 Create a POST webhook protected by header auth; use Authorization: Bearer YOUR_TOKEN. Set its production HTTPS URL as N8N_WEBHOOK_URL and matching token as N8N_WEBHOOK_TOKEN. The workflow receives:
 ```json
-{"mode":"task","company":"company-id","agent":{"id":"agent-id","name":"Alex","role":"Development","prompt":"Instructions","memory":[],"messages":[]},"input":"Task or message"}
+{"mode":"task","company":"company-id","lang":"en","agent":{"id":"agent-id","name":"Alex","role":"Development","prompt":"Instructions","memory":[],"messages":[]},"input":"Task or message"}
 ```
 Route mode (task/chat/review) to a model or your existing workflow; return JSON `{"output":"Result text"}` within 50 seconds. Test with non-sensitive inputs first; only grant narrow tools and enforce approvals in n8n before external changes. Avoid long workflows in the synchronous request. For autonomous operations, use the separate queue described below. If n8n URL is configured it takes precedence.
 
@@ -34,7 +41,7 @@ The office now uses Three.js procedural 3D geometry with physically lit desks, a
 A third workspace with eight school-communications agents and seven starter tasks, defined in `lib/stmary.mjs`. Existing browser or Neon data is migrated by appending this company; other companies are unchanged. This repository is public: keep staff names, family or student data and internal matters out of that file.
 
 ## Orbit Operations (v3): autonomous product lifecycle
-The Operaciones page provides product registration, opt-in public support (/support/slug), ticket queues, budgets, QA, approval and PR tracking. Demo is local and never makes paid calls. The 14 configurable software profiles cover coordination, support, maintenance, analysis, documentation and cost control alongside design, development, QA and security.
+The Operations page provides product registration, opt-in public support (/support/slug), ticket queues, budgets, QA, approval and PR tracking. Demo is local and never makes paid calls. The 14 configurable software profiles cover coordination, support, maintenance, analysis, documentation and cost control alongside design, development, QA and security.
 
 Setup in this order, using a dedicated Neon database:
 1. Set DATABASE_URL and a random OFFICE_ADMIN_TOKEN in Vercel; redeploy. Open Operations and connect with the admin token. Register a product, its exact GitHub owner/repo and public-safe documentation. Public intake, automatic support and automatic coding authorization default off. Never paste confidential content into product documentation.
