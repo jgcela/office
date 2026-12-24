@@ -9,11 +9,11 @@ Node 22+ is recommended. Run `npm ci`, `npm test`, `npm run dev` and open http:/
 - Configurable employee role, instructions, color and pause state.
 - Isometric desks, live task-dependent status, task board, review by a second agent and explicit human approval.
 - Browser persistence; simulated responses always marked SIMULACIÓN.
-- Optional owner-only Neon storage with manual load/save and optimistic version checks. No account/user management yet.
+- Optional owner-only Neon storage with automatic save/load and optimistic version checks (`lib/sync.mjs`). If two devices hold different changes, the owner chooses; nothing is replaced silently. No account/user management yet.
 - Owner-token protected server API that runs a task, chat or review against a configured n8n webhook or OpenAI-compatible endpoint. Only explicit interactive requests; no autonomous jobs, external tool access, budgets or retries configured by default.
 
 ## Vercel / Neon
-Import the repository and select the application directory (if nested). Use Next.js framework. Configure the server-only environment variables in .env.example. Never expose the database connection string or provider API key via NEXT_PUBLIC variables. Set a long random OFFICE_ADMIN_TOKEN. With DATABASE_URL configured, visit Settings > Connect/load to create the table, then Save in Neon. Use a dedicated database/project. This is a single-owner MVP, not a multi-user SaaS; company separation is app-level, not an independent tenant security boundary. Do not use real sensitive data or share the administrator token with users. Configure Vercel access protection before private use. Browser storage is not encrypted.
+Import the repository and select the application directory (if nested). Use Next.js framework. Configure the server-only environment variables in .env.example. Never expose the database connection string or provider API key via NEXT_PUBLIC variables. Set a long random OFFICE_ADMIN_TOKEN. With DATABASE_URL configured, visit Settings, enter the token and press Conectar; the table is created and saving is automatic from then on. Use a dedicated database/project. This is a single-owner MVP, not a multi-user SaaS; company separation is app-level, not an independent tenant security boundary. Do not use real sensitive data or share the administrator token with users. Configure Vercel access protection before private use. Browser storage is not encrypted.
 
 ## n8n
 Create a POST webhook protected by header auth; use Authorization: Bearer YOUR_TOKEN. Set its production HTTPS URL as N8N_WEBHOOK_URL and matching token as N8N_WEBHOOK_TOKEN. The workflow receives:
@@ -25,7 +25,7 @@ Route mode (task/chat/review) to a model or your existing workflow; return JSON 
 Alternatively configure AI_BASE_URL (e.g. an OpenAI-compatible HTTPS /v1 base), AI_API_KEY and AI_MODEL. Set spending limits at your provider before enabling live mode. Do not activate paid inference without approval.
 
 ## Limitations
-The original office task board has no background job queue; the separate Operations module below does. No real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default, Neon synchronization is manual. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Opening a newer remote revision replaces local data. Review is advisory and requires you to approve.
+The original office task board has no background job queue; the separate Operations module below does. No real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default; Neon saving is automatic once connected. Remembering the token on a device stores it unencrypted in that browser and is opt-in. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Review is advisory and requires you to approve.
 
 ## Orbit Studio 3D (v2)
 The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved.
