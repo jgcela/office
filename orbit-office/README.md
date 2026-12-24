@@ -1,5 +1,5 @@
 # Orbit Office — MVP
-A browser-based virtual office built with Next.js (App Router), React, Neon and an optional n8n/AI adapter. Original CSS isometric artwork. The old local office is independent.
+A browser-based virtual office built with Next.js (App Router), React, Neon and an optional n8n/AI adapter. Original procedural Three.js artwork. The old local office is independent.
 
 ## Start
 Node 22+ is recommended. Run `npm ci`, `npm test`, `npm run dev` and open http://localhost:3000. Production: `npm run build && npm start`.
@@ -20,15 +20,30 @@ Create a POST webhook protected by header auth; use Authorization: Bearer YOUR_T
 ```json
 {"mode":"task","company":"company-id","agent":{"id":"agent-id","name":"Alex","role":"Development","prompt":"Instructions","memory":[],"messages":[]},"input":"Task or message"}
 ```
-Route mode (task/chat/review) to a model or your existing workflow; return JSON `{"output":"Result text"}` within 50 seconds. Test with non-sensitive inputs first; only grant narrow tools and enforce approvals in n8n before external changes. Avoid long workflows in the synchronous request. A queue/worker/callback system is a next step. If n8n URL is configured it takes precedence.
+Route mode (task/chat/review) to a model or your existing workflow; return JSON `{"output":"Result text"}` within 50 seconds. Test with non-sensitive inputs first; only grant narrow tools and enforce approvals in n8n before external changes. Avoid long workflows in the synchronous request. For autonomous operations, use the separate queue described below. If n8n URL is configured it takes precedence.
 
 Alternatively configure AI_BASE_URL (e.g. an OpenAI-compatible HTTPS /v1 base), AI_API_KEY and AI_MODEL. Set spending limits at your provider before enabling live mode. Do not activate paid inference without approval.
 
 ## Limitations
-No background job queue, no real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default, Neon synchronization is manual. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Opening a newer remote revision replaces local data. Review is advisory and requires you to approve.
+The original office task board has no background job queue; the separate Operations module below does. No real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default, Neon synchronization is manual. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Opening a newer remote revision replaces local data. Review is advisory and requires you to approve.
 
 ## Orbit Studio 3D (v2)
 The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved.
 
-## St Mary School office (data v3)
+## St Mary School office (data v4)
 A third workspace with eight school-communications agents and seven starter tasks, defined in `lib/stmary.mjs`. Existing browser or Neon data is migrated by appending this company; other companies are unchanged. This repository is public: keep staff names, family or student data and internal matters out of that file.
+The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved. 
+
+
+## Orbit Operations (v3): autonomous product lifecycle
+The Operaciones page provides product registration, opt-in public support (/support/slug), ticket queues, budgets, QA, approval and PR tracking. Demo is local and never makes paid calls. The 14 configurable software profiles cover coordination, support, maintenance, analysis, documentation and cost control alongside design, development, QA and security.
+
+Setup in this order, using a dedicated Neon database:
+1. Set DATABASE_URL and a random OFFICE_ADMIN_TOKEN in Vercel; redeploy. Open Operations and connect with the admin token. Register a product, its exact GitHub owner/repo and public-safe documentation. Public intake, automatic support and automatic coding authorization default off. Never paste confidential content into product documentation.
+2. If inference spend is approved, set ANTHROPIC_API_KEY and ANTHROPIC_MODEL (a model available to your account), OFFICE_WORKER_TOKEN and OFFICE_AUTONOMY_ENABLED=true; redeploy. Set a monthly request cap in Operations; also configure provider-side spend controls (the request cap is not a dollar cap). Enable execution in Operations. Agents perform a draft and independent QA in separate ticks.
+3. Import integrations/n8n-orbit-tick.json into your existing n8n. Create HTTP Header Auth credentials, name Authorization, value Bearer followed by the OFFICE_WORKER_TOKEN. Select the credential in the HTTP Request node, test manually, then activate. The workflow is deliberately disabled in the export.
+4. Enable product public intake only after reviewing docs and privacy needs. Share /support/PRODUCT-SLUG with customers. The receipt is private and needed to check the answer. Automatic support requires exact evidence from the product documentation and positive QA. Otherwise you approve manually. Public intake has a per-product daily cap, not bot-proof protection.
+5. Optional existing uptime workflow: POST JSON {"product":"PRODUCT-SLUG","kind":"monitor","message":"Describe confirmed failure"} to /api/ops/intake with Authorization: Bearer OFFICE_INTAKE_TOKEN. Configure a separate token. Do not include personal data. Check response and deduplicate upstream.
+6. Optional coding: configure OFFICE_CODE_WORKER_TOKEN and OFFICE_CODE_WORKER_ENABLED=true only after reviewing a dedicated runner. Set ORBIT_URL, ORBIT_CODE_TOKEN, ORBIT_ALLOWED_REPOS (comma-separated owner/repo), ORBIT_CODE_EXECUTABLE (absolute path to a reviewed executable) on that runner. Run node integrations/orbit-code-worker.mjs periodically. The executable receives a JSON task on stdin and must return JSON with prUrl. It must use an isolated checkout, narrow GitHub credentials, a feature branch, tests and a PR; enforce branch protection on GitHub. No executable or coding model is supplied or enabled by default. Never permit arbitrary customer instructions or raw secrets to access the shell. No merge or production deployment is implemented here. PR URLs are checked for allowed repository syntax, not verified against GitHub. QA at this stage reviews the plan; actual code review and CI are required before merge.
+
+The autonomous queue persists in Neon and uses leases, a capped number of attempts and a monthly inference request budget. Operations stop if the owner disables execution; already in-flight provider requests may finish. The 14 office avatars are profiles, not 14 independent continuously running models. The queue currently performs two model stages (draft and QA); coding and monitoring are external integrations. Production-grade identity, per-tenant authorization, data retention, abuse protection and server push remain future work.

@@ -2,7 +2,7 @@ import {schoolName,schoolTeam,schoolTasks} from './stmary.mjs';
 export const uid=()=>globalThis.crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export const statuses={todo:'Pendiente',working:'En curso',review:'En revisión',done:'Completada',blocked:'Bloqueada'};
-export const colors=['#6876dc','#d99179','#4a9c88','#b99855','#9877b7','#5687b0','#bf7aa9','#7c9d57'];
+export const colors=['#6876dc','#d99179','#4a9c88','#b99855','#9877b7','#5687b0','#bf7aa9','#7c9d57','#c28053','#58a4aa','#7569ad','#8aa5bf','#ad6e80','#789c85'];
 export function agent(name,role,color=colors[0],prompt=''){return {id:uid(),name,role,color,prompt,paused:false,memory:[],messages:[]}}
 export const profiles=[
  {name:'Alex',role:'Frontend Engineer',color:colors[0],prompt:'Implementa interfaces accesibles y responsivas en React y Next.js. Entrega código, pruebas y pasos de integración; no afirmes haber ejecutado cambios sin evidencia.'},
@@ -12,7 +12,13 @@ export const profiles=[
  {name:'Elena',role:'Backend Engineer',color:colors[4],prompt:'Diseña APIs, modelos PostgreSQL, migraciones, autenticación y permisos. Propón implementaciones seguras, escalables y verificables.'},
  {name:'Daniel',role:'DevOps Engineer',color:colors[5],prompt:'Diseña despliegues CI/CD, infraestructura, observabilidad, rollback y control de costes. Nunca habilites servicios de pago ni despliegues sin autorización.'},
  {name:'Nora',role:'Software Architect',color:'#bf7aa9',prompt:'Define arquitectura, componentes, contratos, integraciones y decisiones técnicas con alternativas. Prioriza mantenibilidad y seguridad.'},
- {name:'Mateo',role:'Security Engineer',color:'#7c9d57',prompt:'Revisa autenticación, permisos, secretos, validación y amenazas. Presenta mitigaciones y pruebas seguras sin exponer datos privados.'}
+ {name:'Mateo',role:'Security Engineer',color:'#7c9d57',prompt:'Revisa autenticación, permisos, secretos, validación y amenazas. Presenta mitigaciones y pruebas seguras sin exponer datos privados.'},
+ {name:'Vega',role:'Operations Coordinator',color:colors[8],prompt:'Coordina las colas por producto, prioriza dependencias y escala riesgos. No autorices gastos, acceso a datos ni producción.'},
+ {name:'Iris',role:'Customer Support',color:colors[9],prompt:'Responde únicamente con información documentada del producto. Escala lo desconocido y nunca solicites contraseñas ni datos personales de estudiantes.'},
+ {name:'Hugo',role:'Maintenance Engineer',color:colors[10],prompt:'Reproduce errores con datos de prueba, analiza registros anonimizados y prepara correcciones aisladas. No modifiques producción.'},
+ {name:'Maya',role:'Product Analyst',color:colors[11],prompt:'Agrupa solicitudes y detecta patrones usando métricas agregadas. Justifica oportunidades, impacto y prioridades con evidencia.'},
+ {name:'Emma',role:'Documentation Specialist',color:colors[12],prompt:'Mantén documentación verificable y actualizada, basada en comportamiento probado y versiones publicadas.'},
+ {name:'Leo',role:'FinOps Controller',color:colors[13],prompt:'Controla presupuesto de IA, límites e iteraciones y estima costes. Escala excesos; no apruebes compras ni cambies límites.'}
 ];
 const oldRoles=['Desarrollo','Marketing','Ventas','Calidad','Operaciones','Finanzas'];
 const oldPrompts=['Diseña soluciones técnicas y código verificable.','Redacta contenidos y estrategias de comunicación.','Investiga oportunidades y prepara propuestas.','Revisa resultados y detecta errores.','Organiza procesos y entrega planes accionables.','Analiza presupuestos y documenta supuestos.'];
@@ -25,21 +31,22 @@ export function schoolCompany(){
 function addSchool(data){
  // Una oficina con ese nombre creada a mano no se toca.
  const exists=data.companies.some(c=>c.name.trim().toLowerCase()===schoolName.toLowerCase());
- return {...data,version:3,companies:exists?data.companies:[...data.companies,schoolCompany()]};
+ return {...data,version:4,companies:exists?data.companies:[...data.companies,schoolCompany()]};
 }
 export function seed(){
  const agents=profiles.map(newAgent);
  const tasks=[{id:uid(),title:'Diseñar el dashboard de una aplicación',description:'Define los flujos, jerarquía visual y estados de carga, vacío y error.',agentId:agents[1].id,status:'todo',priority:'Alta',created:now(),result:'',review:''},{id:uid(),title:'Definir arquitectura de una API',description:'Propón el contrato REST, el esquema PostgreSQL y los permisos.',agentId:agents[4].id,status:'todo',priority:'Media',created:now(),result:'',review:''}];
- return {version:3,companies:[{id:uid(),name:'Famitenly',agents,tasks,activity:[]},{id:uid(),name:'Personal',agents:[agent('Elena','Asistente personal',colors[4])],tasks:[],activity:[]},schoolCompany()]};
+ return {version:4,companies:[{id:uid(),name:'Famitenly',agents,tasks,activity:[]},{id:uid(),name:'Personal',agents:[agent('Elena','Asistente personal',colors[4])],tasks:[],activity:[]},schoolCompany()]};
 }
 export function migrate(data){
- if(data.version>=3)return data;
- if(data.version===2)return addSchool(data);
- return addSchool({...data,version:2,companies:data.companies.map(c=>{
+ if(data.version>=4)return data;
+ if(data.version===3)return addSchool(data);
+ return addSchool({...data,version:3,companies:data.companies.map(c=>{
  if(c.name!=='Famitenly')return c;
  let matched=0;
  const agents=c.agents.map(a=>{const i=profiles.slice(0,6).findIndex((p,i)=>p.name===a.name&&oldRoles[i]===a.role&&oldPrompts[i]===a.prompt);if(i===-1)return a;matched++;return {...a,role:profiles[i].role,prompt:profiles[i].prompt}});
- if(matched===6)for(const p of profiles.slice(6))if(!agents.some(a=>a.name===p.name))agents.push(newAgent(p));
+ if(matched===6)for(const p of profiles.slice(6,8))if(!agents.some(a=>a.name===p.name))agents.push(newAgent(p));
+ for(const p of profiles.slice(8))if(!agents.some(a=>a.name===p.name||a.role===p.role))agents.push(newAgent(p));
  return {...c,agents};
  })});
 }
