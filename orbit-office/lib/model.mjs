@@ -1,4 +1,3 @@
-import {schoolName,schoolTeam,schoolTasks} from './stmary.mjs';
 export const uid=()=>globalThis.crypto.randomUUID();
 export const now=()=>new Date().toISOString();
 export const statuses={todo:'Pendiente',working:'En curso',review:'En revisión',done:'Completada',blocked:'Bloqueada'};
@@ -22,33 +21,18 @@ export const profiles=[
 ];
 const oldRoles=['Desarrollo','Marketing','Ventas','Calidad','Operaciones','Finanzas'];
 const oldPrompts=['Diseña soluciones técnicas y código verificable.','Redacta contenidos y estrategias de comunicación.','Investiga oportunidades y prepara propuestas.','Revisa resultados y detecta errores.','Organiza procesos y entrega planes accionables.','Analiza presupuestos y documenta supuestos.'];
-const newAgent=p=>agent(p.name,p.role,p.color,p.prompt);
-export function schoolCompany(){
- const ids={},agents=schoolTeam.map(p=>{const a={...agent(p.name,p.role,p.color,p.prompt),memory:[...p.memory]};ids[p.key]=a.id;return a});
- const tasks=schoolTasks.map(t=>({id:uid(),title:t.title,description:t.description,agentId:ids[t.key],status:'todo',priority:t.priority,created:now(),result:'',review:''}));
- return {id:uid(),name:schoolName,space:'Oficina de comunicación',agents,tasks,activity:[]};
-}
-function addSchool(data){
- // Una oficina con ese nombre creada a mano no se toca.
- const exists=data.companies.some(c=>c.name.trim().toLowerCase()===schoolName.toLowerCase());
- return {...data,version:4,companies:exists?data.companies:[...data.companies,schoolCompany()]};
-}
-export function seed(){
- const agents=profiles.map(newAgent);
- const tasks=[{id:uid(),title:'Diseñar el dashboard de una aplicación',description:'Define los flujos, jerarquía visual y estados de carga, vacío y error.',agentId:agents[1].id,status:'todo',priority:'Alta',created:now(),result:'',review:''},{id:uid(),title:'Definir arquitectura de una API',description:'Propón el contrato REST, el esquema PostgreSQL y los permisos.',agentId:agents[4].id,status:'todo',priority:'Media',created:now(),result:'',review:''}];
- return {version:4,companies:[{id:uid(),name:'Famitenly',agents,tasks,activity:[]},{id:uid(),name:'Personal',agents:[agent('Elena','Asistente personal',colors[4])],tasks:[],activity:[]},schoolCompany()]};
-}
+export const newAgent=p=>agent(p.name,p.role,p.color,p.prompt);
 export function migrate(data){
  if(data.version>=4)return data;
- if(data.version===3)return addSchool(data);
- return addSchool({...data,version:3,companies:data.companies.map(c=>{
+ if(data.version===3)return {...data,version:4};
+ return {...data,version:4,companies:data.companies.map(c=>{
  if(c.name!=='Famitenly')return c;
  let matched=0;
  const agents=c.agents.map(a=>{const i=profiles.slice(0,6).findIndex((p,i)=>p.name===a.name&&oldRoles[i]===a.role&&oldPrompts[i]===a.prompt);if(i===-1)return a;matched++;return {...a,role:profiles[i].role,prompt:profiles[i].prompt}});
  if(matched===6)for(const p of profiles.slice(6,8))if(!agents.some(a=>a.name===p.name))agents.push(newAgent(p));
  for(const p of profiles.slice(8))if(!agents.some(a=>a.name===p.name||a.role===p.role))agents.push(newAgent(p));
  return {...c,agents};
- })});
+ })};
 }
 export function agentStatus(a,tasks){if(a.paused)return 'Pausado';if(tasks.some(t=>t.agentId===a.id&&t.status==='working'))return 'Trabajando';if(tasks.some(t=>t.agentId===a.id&&t.status==='review'))return 'En revisión';return 'Disponible'}
 export function mockResult(a,task,mode){if(mode==='review')return 'SIMULACIÓN · No se ha consultado un modelo. Comprueba que el resultado cumple el objetivo, verifica los datos y documenta las incertidumbres antes de aprobarlo.';return 'SIMULACIÓN · '+a.name+' / '+a.role+'\n\nObjetivo: '+task+'\n\n1. Aclarar alcance y criterios de éxito.\n2. Identificar la información necesaria y elaborar un borrador.\n3. Verificar los datos y someter el resultado a revisión.\n\nEste es un ejemplo de flujo, no trabajo generado por IA.'}

@@ -1,10 +1,11 @@
 import {neon} from '@neondatabase/serverless';
 import {authorized,json} from '../../../lib/server';
+import {seed} from '../../../lib/seed.mjs';
 export const runtime='nodejs';
 export async function GET(req){
- if(!process.env.DATABASE_URL)return json({enabled:false});
  if(!authorized(req))return json({error:'Acceso no autorizado'},401);
- try{const sql=neon(process.env.DATABASE_URL);await sql`CREATE TABLE IF NOT EXISTS orbit_state (id text primary key, data jsonb not null, revision integer not null default 1)`;const [row]=await sql`SELECT data, revision FROM orbit_state WHERE id='owner'`;return json({enabled:true,state:row?.data??null,revision:row?.revision??0})}catch{return json({error:'Base de datos no disponible'},503)}
+ if(!process.env.DATABASE_URL)return json({enabled:false,seed:seed()});
+ try{const sql=neon(process.env.DATABASE_URL);await sql`CREATE TABLE IF NOT EXISTS orbit_state (id text primary key, data jsonb not null, revision integer not null default 1)`;const [row]=await sql`SELECT data, revision FROM orbit_state WHERE id='owner'`;return json({enabled:true,state:row?.data??null,revision:row?.revision??0,...(row?{}:{seed:seed()})})}catch{return json({error:'Base de datos no disponible'},503)}
 }
 export async function PUT(req){
  if(!process.env.DATABASE_URL||!authorized(req))return json({error:'Sin acceso a Neon'},403);
