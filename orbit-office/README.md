@@ -12,6 +12,17 @@ Node 22+ is recommended. Run `npm ci`, `npm test`, `npm run dev` and open http:/
 - Optional owner-only Neon storage with automatic save/load and optimistic version checks (`lib/sync.mjs`). If two devices hold different changes, the owner chooses; nothing is replaced silently. No account/user management yet.
 - Owner-token protected server API that runs a task, chat or review against a configured n8n webhook or OpenAI-compatible endpoint. Only explicit interactive requests; no autonomous jobs, external tool access, budgets or retries configured by default.
 
+## Files
+Attach files in a chat (button, drag and drop or paste) or in a task that has not run yet: up to 10 files and 4 MB per message or task.
+- Photos are reduced to 2048 px in the browser. PDFs, audio and short videos go as they are.
+- From Word, Excel and PowerPoint (`.docx`, `.xlsx`, `.pptx`) only the text is sent, not images or charts. Text files of any extension work. Text is cut at 200,000 characters and the interface says so.
+- Old Office formats, ZIP and other binaries are refused with a reason.
+- The content stays in the browser that attached it (IndexedDB) and is sent to the AI provider when an agent works. Neon stores only the name, type and size, so another device shows the file as missing. Signing out deletes the files from that browser once the office is saved.
+- In a chat, files from the last 12 messages are sent again so agents can answer follow-up questions, while they fit in 4 MB.
+- With an OpenAI-compatible provider only images, PDF and text are supported. n8n receives `files`: `name`, `type`, and `text` or base64 `data`.
+
+The 4 MB limit comes from the 4.5 MB request limit of Vercel Functions.
+
 ## Languages
 The interface is in English by default and in Spanish on request. The EN/ES switch is in the sidebar, on the sign-in page and on public support pages; the choice is kept in the `orbit-lang` cookie, so the server already sends the page in that language. The browser language is not used.
 
