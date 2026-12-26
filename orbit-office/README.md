@@ -44,7 +44,7 @@ Route mode (task/chat/review) to a model or your existing workflow; return JSON 
 1. Create a key at https://aistudio.google.com/apikey. The free tier needs no card.
 2. In Vercel, open the project, then Settings > Environment Variables. Add `GEMINI_API_KEY` for Production, marked Sensitive. Never paste the key in a chat, an issue or a commit.
 3. Redeploy: a new variable only reaches new deployments.
-4. In the office, open Settings and change the mode from Free demo to Live AI. The mode returns to demo when the page is reloaded.
+4. The office now opens in Live AI. Settings can switch it to Free demo until the page is reloaded.
 
 `GEMINI_MODEL` is optional and defaults to `gemini-3.5-flash-lite`. `gemini-3.8-flash` is more capable but took 12 to 41 seconds per reply in our tests, against about 3. Locally, put the same variables in `orbit-office/.env.local`, which Git ignores. Free limits are shown in AI Studio, and the daily quota resets at midnight Pacific time.
 
@@ -56,7 +56,7 @@ The key is read only in `app/api/run/route.js` and is never sent to the browser.
 Alternatively configure AI_BASE_URL (e.g. an OpenAI-compatible HTTPS /v1 base), AI_API_KEY and AI_MODEL. Set spending limits at your provider before enabling live mode. Do not activate paid inference without approval.
 
 ## Limitations
-The original office task board has no background job queue; the separate Operations module below does. No real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default; Neon saving is automatic once connected. Remembering the token on a device stores it unencrypted in that browser and is opt-in. Mode defaults to demo on refresh. A failed or interrupted task can be re-executed. Review is advisory and requires you to approve.
+The original office task board has no background job queue; the separate Operations module below does. No real time server push across browsers, no agent-to-agent orchestration beyond review, no multi-user auth. LocalStorage is the default; Neon saving is automatic once connected. Remembering the token on a device stores it unencrypted in that browser and is opt-in. Mode defaults to live AI when a provider is configured, and to demo otherwise. A failed or interrupted task can be re-executed. Review is advisory and requires you to approve.
 
 ## Orbit Studio 3D (v2)
 The office now uses Three.js procedural 3D geometry with physically lit desks, animated workers, raycast selection, drag/zoom, focus, auto-orbit and full-screen view. No external asset downloads or licenses are required. WebGL fallback keeps agent selection available. Eight software-product profiles are included in new Famitenly workspaces. Existing default role/prompt combinations are migrated without losing agent IDs, existing tasks or messages; custom profiles are preserved.

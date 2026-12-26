@@ -22,7 +22,7 @@ export default {
 
  // Navegación y cabecera
  'Office':'Oficina','Tasks':'Tareas','Team':'Equipo','Operations':'Operaciones','Activity':'Actividad','Settings':'Configuración',
- 'Company':'Empresa','New company':'Nueva empresa','Workspace':'Espacio de trabajo','Deliveries to review':'Entregas por revisar','Demo with a made-up company':'Demostración con una empresa inventada','Simulated replies · no AI usage':'Respuestas simuladas · sin consumo de IA','Live AI · on demand':'IA real · bajo demanda','Restart the demo':'Reiniciar la demo','Director':'Director','Administrator':'Administrador','Sign out':'Salir','Changes stay in your browser':'Los cambios se quedan en tu navegador','Employee':'Empleado','New task':'Nueva tarea','Dismiss notice':'Cerrar aviso',
+ 'Company':'Empresa','New company':'Nueva empresa','Workspace':'Espacio de trabajo','Deliveries to review':'Entregas por revisar','Demo with a made-up company':'Demostración con una empresa inventada','Simulated replies · no AI usage':'Respuestas simuladas · sin consumo de IA','Live AI · on demand':'IA real · bajo demanda','Live AI on Google’s free plan · invented data only':'IA real con el plan gratuito de Google · solo datos inventados','Restart the demo':'Reiniciar la demo','Director':'Director','Administrator':'Administrador','Sign out':'Salir','Changes stay in your browser':'Los cambios se quedan en tu navegador','Employee':'Empleado','New task':'Nueva tarea','Dismiss notice':'Cerrar aviso',
 
  // Oficina
  'employee':'empleado','employees':'empleados','working':'trabajando','pending task':'tarea pendiente','pending tasks':'tareas pendientes','in review':'en revisión','completed task':'completada','completed tasks':'completadas',

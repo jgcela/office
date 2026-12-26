@@ -21,9 +21,11 @@ function TaskFiles({store,task,disabled,note,onChange}){
 }
 export default function OfficeApp({guest=false,storageKey='orbit-v1',initial,seeded=false,token='',onLeave,onReset}){
  const {lang,tr,date}=useLang();
- const [activeAgent,setActiveAgent]=useState(null),[data,setData]=useState(null),[companyId,setCompanyId]=useState(''),[selected,setSelected]=useState(''),[tab,setTab]=useState('office'),[panel,setPanel]=useState('chat'),[modal,setModal]=useState(null),[input,setInput]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[config,setConfig]=useState({}),[mode,setMode]=useState('demo'),[cloud,setCloud]=useState({state:'off'}),[filter,setFilter]=useState('all'),[pending,setPending]=useState([]),[taskFiles,setTaskFiles]=useState([]);
+ const [activeAgent,setActiveAgent]=useState(null),[data,setData]=useState(null),[companyId,setCompanyId]=useState(''),[selected,setSelected]=useState(''),[tab,setTab]=useState('office'),[panel,setPanel]=useState('chat'),[modal,setModal]=useState(null),[input,setInput]=useState(''),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[config,setConfig]=useState({}),[chosenMode,setMode]=useState(null),[cloud,setCloud]=useState({state:'off'}),[filter,setFilter]=useState('all'),[pending,setPending]=useState([]),[taskFiles,setTaskFiles]=useState([]);
  const store=useRef(null);store.current??=createStore(guest?'orbit-demo-files':'orbit-files');
  const attach=useAttach(store.current,pending,setPending),taskAttach=useAttach(store.current,taskFiles,setTaskFiles);
+ // Con un proveedor en el servidor se empieza con IA real; la demo pública siempre simula.
+ const mode=guest||!config.configured?'demo':chosenMode||'live';
  const initialized=useRef(false), running=useRef(false), engine=useRef(null);
  function adoptOffice(d){const from=view.current;const c=d.companies.find(c=>c.id===from.companyId)||d.companies.find(c=>c.name===from.name)||d.companies[0];setData(d);setCompanyId(c.id);setSelected(x=>c.agents.some(a=>a.id===x)?x:c.agents[0]?.id||'')}
  const view=useRef({});
@@ -96,7 +98,7 @@ export default function OfficeApp({guest=false,storageKey='orbit-v1',initial,see
   <button className="new-company" aria-label={tr('New company')} onClick={()=>setModal({type:'company'})}><Plus {...icon}/><span>{tr('New company')}</span></button>
   <div className="group-label">{tr('Workspace')}</div>
   <nav>{tabs.filter(t=>!guest||t[0]!=='settings').map(([id,Icon,txt])=><button key={id} className={tab===id?'nav active':'nav'} aria-current={tab===id?'page':undefined} onClick={()=>setTab(id)}><Icon {...icon}/>{tr(txt)}{id==='tasks'&&counts.review>0&&<span className="count" title={tr('Deliveries to review')}>{counts.review}</span>}</button>)}</nav>
-  <div className="sidebar-bottom"><div className="mode-indicator">{tr(guest?'Demo with a made-up company':demo?'Simulated replies · no AI usage':'Live AI · on demand')}</div>{guest?<button className="secondary small" onClick={onReset}>{tr('Restart the demo')}</button>:<div className="profile"><Avatar a={{name:'JC'}}/><div><strong>{tr('Director')}</strong><small>{tr('Administrator')}</small></div><button className="icon-button" title={tr('Sign out')} aria-label={tr('Sign out')} onClick={leave}><LogOut {...icon}/></button></div>}</div>
+  <div className="sidebar-bottom"><div className="mode-indicator">{tr(guest?'Demo with a made-up company':demo?'Simulated replies · no AI usage':config.provider==='gemini'?'Live AI on Google’s free plan · invented data only':'Live AI · on demand')}</div>{guest?<button className="secondary small" onClick={onReset}>{tr('Restart the demo')}</button>:<div className="profile"><Avatar a={{name:'JC'}}/><div><strong>{tr('Director')}</strong><small>{tr('Administrator')}</small></div><button className="icon-button" title={tr('Sign out')} aria-label={tr('Sign out')} onClick={leave}><LogOut {...icon}/></button></div>}</div>
   <LangSwitch/>
  </aside>
  <main>
