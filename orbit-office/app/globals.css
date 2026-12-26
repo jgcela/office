@@ -142,17 +142,38 @@ label.check{display:flex;align-items:flex-start;gap:8px;font-weight:400}
 .next-task small{display:block;color:var(--muted);font-size:12px;line-height:16px;margin-bottom:4px}
 .message{display:grid;gap:4px;margin-bottom:16px}
 .message small{font-size:12px;line-height:16px;color:var(--muted)}
-.message>div{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+.message>.text{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .message.user{justify-items:end}
-.message.user>div{max-width:88%;padding:8px 12px;border-radius:12px;background:var(--raised)}
-.composer{display:flex;align-items:flex-end;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.message.user>.text{max-width:88%;padding:8px 12px;border-radius:12px;background:var(--raised)}
+.composer{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:end;gap:8px;padding:12px;border-top:1px solid var(--line)}
 .composer textarea{height:64px;min-height:0;resize:none}
+
+.composer>.files,.composer>.attach-note,.composer>.attach-error{grid-column:1/-1}
+.composer>.files{max-height:148px;overflow:auto}
+.composer .icon-button{width:40px;height:40px}
 .composer .primary{width:40px;height:40px;padding:0}
 .inspector-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 8px 8px;border-top:1px solid var(--line);color:var(--muted)}
 .memory{display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:8px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .memory .icon-button{width:32px;height:32px;margin:-4px 0}
 .panel-body form{display:grid;gap:8px;margin-top:16px}
 .panel-body .task-card{padding:0 0 16px;margin-bottom:16px;border:0;border-bottom:1px solid var(--line);border-radius:0}
+
+/* Archivos adjuntos */
+.files{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;list-style:none}
+.message.user .files{justify-content:flex-end}
+.file{display:flex;align-items:center;max-width:100%;min-width:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card)}
+.file-open{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;gap:8px;min-width:0;padding:4px 12px 4px 4px;border-radius:8px;color:var(--ink);text-decoration:none}
+a.file-open:hover{background:var(--raised)}
+.file-icon{display:grid;place-items:center;width:32px;height:32px;overflow:hidden;border-radius:4px;background:var(--raised);color:var(--muted)}
+.file-icon img{width:100%;height:100%;object-fit:cover}
+.file-name,.file small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;line-height:16px}
+.file small{font-size:12px;color:var(--muted)}
+.file .icon-button{width:32px;height:40px;margin-left:-8px}
+.attach-field{display:grid;justify-items:start;gap:8px;margin-top:16px}
+.task-card .attach-field{margin-top:8px}
+.attach-field .text-button{margin-left:-8px;padding:0 8px}
+.attach-note{font-size:12px;line-height:16px;color:var(--muted)}
+.attach-error{font-size:13px;line-height:16px;color:var(--bad)}
 
 /* Tareas */
 .board{display:grid;gap:16px;align-items:start;margin-top:16px}
@@ -260,6 +281,9 @@ pre{max-height:320px;margin-top:8px;padding:12px;overflow:auto;border-radius:8px
  main{padding:16px 16px 32px}
  .app header{display:grid;justify-content:stretch;margin-bottom:16px}
  .header-actions>*{flex:1;height:44px}
+ .composer{grid-template-columns:44px minmax(0,1fr) 44px}
+ .composer .primary,.composer .icon-button[aria-label]{width:44px;height:44px}
+ .composer .file .icon-button{width:40px;height:40px}
  h1{font-size:24px}
  .facts{display:grid;grid-template-columns:repeat(2,auto);justify-content:start}
  .studio{height:400px}

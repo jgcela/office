@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {AiError,GEMINI_MODEL,complete,errorCode,provider} from '../lib/ai.mjs';
 const gemini=provider({GEMINI_API_KEY:' k '});
 const answer=(body,status=200)=>async()=>new Response(typeof body==='string'?body:JSON.stringify(body),{status});
-const rejects=(request,code)=>assert.rejects(complete(gemini,[],{fetch:request}),e=>e instanceof AiError&&e.code===code);
+const rejects=(request,code)=>assert.rejects(complete(gemini,[],{fetch:request,wait:1}),e=>e instanceof AiError&&e.code===code);
 
 test('a Gemini key alone is enough, and the model can be changed',()=>{
  assert.equal(provider({}),null);assert.equal(provider({GEMINI_API_KEY:'  '}),null);
@@ -20,6 +20,10 @@ test('the request goes to Google with the key in the header only',async()=>{
  assert.equal(out,'hello');assert.equal(call.url,'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
  assert.equal(call.headers.Authorization,'Bearer k');
  const body=JSON.parse(call.body);assert.equal(body.model,GEMINI_MODEL);assert.deepEqual(body.messages,[{role:'user',content:'hi'}]);assert.ok(!('key' in body));
+});
+test('a peak in demand is retried twice before giving up',async()=>{
+ const after=n=>{let calls=0;return async()=>++calls>n?Response.json({choices:[{message:{content:'ok'}}]}):new Response('',{status:503})};
+ assert.equal(await complete(gemini,[],{fetch:after(2),wait:1}),'ok');await rejects(after(3),'busy');
 });
 test('failures become codes without leaking the provider response',async()=>{
  await rejects(answer([{error:{code:400,message:'Please pass a valid API key'}}],400),'key');
